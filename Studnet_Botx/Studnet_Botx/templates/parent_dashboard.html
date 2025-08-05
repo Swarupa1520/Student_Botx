@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Parent Dashboard</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      color: #333;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background-color: rgba(0, 0, 0, 0.5);
+      color: white;
+      padding: 15px 20px;
+      text-align: center;
+      font-size: 24px;
+    }
+    .dashboard {
+      display: flex;
+      flex: 1;
+      padding: 20px;
+      gap: 20px;
+    }
+    .video-section {
+      flex: 1;
+      background-color: rgba(255, 255, 255, 0.8);
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    .main-content {
+      flex: 3;
+      background-color: rgba(255, 255, 255, 0.8);
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    .chatbot-button {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background-color: #6a5acd;
+      color: white;
+      padding: 15px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      font-size: 18px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+      transition: transform 0.2s;
+    }
+    .chatbot-button:hover {
+      transform: scale(1.1);
+    }
+    .chatbot-container {
+      position: fixed;
+      bottom: 80px;
+      right: 20px;
+      width: 350px;
+      background-color: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      transition: height 0.3s ease;
+    }
+    /* Optional: Adjust Dialogflow Messenger appearance */
+    df-messenger {
+      width: 350px;
+      height: 430px;
+      border: none;
+    }
+    .chatbot-suggestions {
+      margin-top: 20px;
+      padding: 15px;
+      background-color: #f8f8f8;
+      border-radius: 8px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    .chatbot-suggestions h4 {
+      margin-bottom: 10px;
+    }
+    .chatbot-suggestions ul {
+      list-style-type: none;
+      padding: 0;
+    }
+    .chatbot-suggestions li {
+      padding: 8px;
+      cursor: pointer;
+      color: #6a5acd;
+      border-radius: 5px;
+      transition: background 0.2s;
+    }
+    .chatbot-suggestions li:hover {
+      background-color: #ddd;
+    }
+    .resize-handle {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      cursor: ns-resize;
+      background: transparent;
+    }
+  </style>
+  <!-- Include Dialogflow Messenger Bootstrap Script -->
+  <script src="https://www.gstatic.com/dialogflow-console/fast/messenger/bootstrap.js?v=1"></script>
+</head>
+<body>
+  <header id="welcome-message">Parent Dashboard - Welcome!</header>
+  <div class="dashboard">
+    <div class="video-section">
+      <!-- Update the source to a valid video URL or file path -->
+      <video width="320" height="240" controls>
+        <source src="s3://allwebpagesrelatedimages/webimages/Parent_dashboard.mp4" type="video/mp4">
+      </video>
+      <div class="chatbot-suggestions">
+        <h4>Ask the Chatbot:</h4>
+        <ul>
+          <li onclick="sendPredefinedMessage('What is the students CGPA?')">📚 What is the students CGPA?</li>
+          <li onclick="sendPredefinedMessage('What extracurricular activities has my child participated in?')">🏆 What extracurricular activities student participated in?</li>
+          <li onclick="sendPredefinedMessage('Are there any upcoming parent-teacher meetings?')">📅 Are there any upcoming parent-teacher meetings?</li>
+          <li onclick="sendPredefinedMessage('How is my child performing in academics?')">📖 How is my child performing in academics?</li>
+          <li onclick="sendPredefinedMessage('What projects the student completed?')">💡 What projects the student completed?</li>
+        </ul>
+      </div>
+    </div>
+    <div class="main-content">
+      <h2>Your Dashboard</h2>
+      <p id="student-info">Loading student information...</p>
+      <!-- Update the image source to a valid path or URL -->
+      <img src="s3://allwebpagesrelatedimages/webimages/Parent_Student_Discussion.jpg" alt="Dashboard Overview" style="width:100%; max-width:700px; margin-top:20px;">
+    </div>
+  </div>
+  
+  <!-- Chatbot Toggle Button -->
+  <button class="chatbot-button" onclick="toggleChatbot()"></button>
+  
+  <!-- Chatbot Container with Dialogflow Messenger Integration -->
+  <div class="chatbot-container" id="chatbot">
+    <df-messenger
+      intent="WELCOME"
+      chat-title="Nithar Chatbot"
+      agent-id="24922aaf-5997-43d9-aa09-4d4942010218"
+      language-code="en">
+    </df-messenger>
+    <div class="resize-handle" onmousedown="startResize(event)"></div>
+  </div>
+  
+  <script>
+    // Toggle Chatbot Visibility
+    function toggleChatbot() {
+      const chatbot = document.getElementById('chatbot');
+      chatbot.style.display = (chatbot.style.display === 'flex') ? 'none' : 'flex';
+    }
+    
+    // Resize Functionality for Chatbot Container
+    let isResizing = false;
+    function startResize(e) {
+      isResizing = true;
+      document.addEventListener('mousemove', resizeChatbot);
+      document.addEventListener('mouseup', stopResize);
+    }
+    function resizeChatbot(e) {
+      if (!isResizing) return;
+      const chatbot = document.getElementById('chatbot');
+      const newHeight = window.innerHeight - e.clientY - 20;
+      if (newHeight > 200 && newHeight < 800) {
+        chatbot.style.height = `${newHeight}px`;
+      }
+    }
+    function stopResize() {
+      isResizing = false;
+      document.removeEventListener('mousemove', resizeChatbot);
+      document.removeEventListener('mouseup', stopResize);
+    }
+    
+    // Example function for predefined questions.
+    function sendPredefinedMessage(message) {
+      // For now, simply toggle the chatbot open.
+      toggleChatbot();
+    }
+
+    // Function to get a cookie value by name.
+    function getCookie(name) {
+    const value = "; " + document.cookie;
+    const parts = value.split("; " + name + "=");
+    if (parts.length === 2) return parts.pop().split(";").shift();
+  }
+
+
+    // Retrieve the JWT token from the auth_token cookie and set it as the user-id.
+    const authToken = getCookie("auth_token");
+  if (authToken) {
+    document.querySelector("df-messenger").setAttribute("user-id", authToken);
+  }
+  </script>
+</body>
+</html>

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Parent Login & Signup</title>
+  <style>
+    :root {
+      --primary-color: #4EA685;
+      --secondary-color: #57B894;
+      --white: #ffffff;
+      --gray-dark: #888;
+      --black: #000;
+    }
+
+    * {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    }
+
+    .container {
+      width: 400px;
+      background: var(--white);
+      padding: 2rem;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+      text-align: center;
+    }
+
+    h2 {
+      margin-bottom: 1rem;
+      color: var(--primary-color);
+    }
+
+    .input-group {
+      position: relative;
+      width: 100%;
+      margin-bottom: 1rem;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 12px;
+      font-size: 1rem;
+      border: 1px solid var(--gray-dark);
+      border-radius: 5px;
+      outline: none;
+    }
+
+    .face-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--primary-color);
+      color: var(--white);
+      border: none;
+      padding: 6px 10px;
+      cursor: pointer;
+      border-radius: 5px;
+      font-size: 0.9rem;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      font-size: 1rem;
+      background: var(--primary-color);
+      border: none;
+      color: var(--white);
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .error-msg {
+      color: red;
+      font-size: 0.9rem;
+      margin-top: 10px;
+    }
+
+    /* Camera Modal */
+    .camera-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+    }
+
+    .camera-modal video {
+      width: 320px;
+      height: 240px;
+      background: var(--black);
+      border-radius: 10px;
+    }
+
+    .close-btn {
+      margin-top: 10px;
+      background: red;
+      color: var(--white);
+      border: none;
+      padding: 8px 12px;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Parent Login/Signup Container -->
+  <div id="auth-container" class="container">
+    <h2 id="form-title">Sign Up</h2>
+
+    <!-- Student ID Field (Always Required) -->
+    <div class="input-group">
+      <input type="text" id="studentId" placeholder="Student ID">
+    </div>
+
+    <!-- Email Field (Only for Signup) -->
+    <div id="emailGroup" class="input-group">
+      <input type="email" id="email" placeholder="Email">
+    </div>
+
+    <!-- Face ID Field -->
+    <div class="input-group">
+      <input type="text" id="faceAuth" placeholder="Face ID" readonly>
+      <button class="face-btn" id="captureFace">📸</button>
+    </div>
+
+    <!-- Error Message -->
+    <div class="error-msg" id="errorMessage"></div>
+
+    <!-- Signup/Login Button -->
+    <button class="btn" id="authButton">Sign Up</button>
+    <span class="toggle-link" id="toggleAuth">Already have an account? Sign In</span>
+  </div>
+
+  <!-- Camera Modal -->
+  <div id="cameraModal" class="camera-modal">
+    <video id="video" autoplay></video>
+    <button id="capture" class="btn">Capture Face</button>
+    <button id="closeCamera" class="close-btn">Close</button>
+  </div>
+
+  <script>
+    let isLogin = false;
+    const formTitle = document.getElementById("form-title");
+    const authButton = document.getElementById("authButton");
+    const toggleAuth = document.getElementById("toggleAuth");
+    const faceAuthInput = document.getElementById("faceAuth");
+    const studentIdInput = document.getElementById("studentId");
+    const emailInput = document.getElementById("email");
+    const emailGroup = document.getElementById("emailGroup");
+    const errorMessage = document.getElementById("errorMessage");
+
+    const cameraModal = document.getElementById("cameraModal");
+    const video = document.getElementById("video");
+    const captureButton = document.getElementById("capture");
+    const closeCameraButton = document.getElementById("closeCamera");
+
+    // Toggle between Login and Signup
+    toggleAuth.addEventListener("click", function () {
+      isLogin = !isLogin;
+      formTitle.textContent = isLogin ? "Sign In" : "Sign Up";
+      authButton.textContent = isLogin ? "Sign In" : "Sign Up";
+      toggleAuth.textContent = isLogin ? "Don't have an account? Sign Up" : "Already have an account? Sign In";
+      emailGroup.style.display = isLogin ? "none" : "block";
+    });
+
+    // Open Camera when Face ID button is clicked
+    document.getElementById("captureFace").addEventListener("click", function () {
+      cameraModal.style.display = "flex";
+      navigator.mediaDevices.getUserMedia({ video: true })
+        .then(stream => { 
+          video.srcObject = stream; 
+        })
+        .catch(err => alert("Camera access denied!"));
+    });
+
+    // Capture Image and Send to Backend
+    captureButton.addEventListener("click", function () {
+      const canvas = document.createElement("canvas");
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext("2d").drawImage(video, 0, 0);
+      let imageData = canvas.toDataURL("image/png");
+
+      faceAuthInput.value = "Captured ✅"; 
+      sessionStorage.setItem("capturedFace", imageData);
+
+      // Close camera and stop video stream
+      video.srcObject.getTracks().forEach(track => track.stop());
+      cameraModal.style.display = "none";
+    });
+
+    // Close Camera Modal
+    closeCameraButton.addEventListener("click", function () {
+      video.srcObject.getTracks().forEach(track => track.stop());
+      cameraModal.style.display = "none";
+    });
+
+    // Signup/Login Button Click Event
+    authButton.addEventListener("click", function () {
+      const studentId = studentIdInput.value;
+      const email = isLogin ? null : emailInput.value;
+      const imageData = sessionStorage.getItem("capturedFace");
+
+      if (!studentId || !imageData) {
+        errorMessage.textContent = "Please enter Student ID and capture Face ID.";
+        return;
+      }
+
+      fetch(isLogin ? "/face-login" : "/face-signup", {
+        method: "POST",
+        body: JSON.stringify({ student_id: studentId, email: email || "", image: imageData }),
+        headers: { "Content-Type": "application/json" }
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.error) {
+          errorMessage.textContent = data.error; // Show error on UI
+        } else {
+          alert(data.message);  // Show success alert
+          if (!isLogin) {
+            isLogin = true;
+            toggleAuth.click();  // Switch to login page after signup
+          } else {
+            window.location.href = data.redirect; // Redirect after login
+          }
+        }
+      })
+      .catch(error => {
+        console.error("Error:", error);
+        errorMessage.textContent = "An error occurred. Please try again.";
+      });
+    });
+  </script>
+</body>
+</html>
